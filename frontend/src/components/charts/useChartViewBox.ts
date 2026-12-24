@@ -1,26 +1,33 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { VIEWBOX_HEIGHT } from './chartUtils';
 
-// Measures the container width and computes a dynamicViewBoxWidth such that
-// SVG's X and Y scales are equal, preventing text distortion.
-// The formula: viewBoxWidth = containerWidth * VIEWBOX_HEIGHT / chartHeight
-// ensures that 1 viewBox unit = chartHeight/VIEWBOX_HEIGHT CSS pixels in both axes.
 export function useChartViewBox(chartHeight: number) {
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const compute = (w: number) => Math.round(w * VIEWBOX_HEIGHT / chartHeight);
+
   const [viewBoxWidth, setViewBoxWidth] = useState<number>(
-    Math.round(960 * VIEWBOX_HEIGHT / chartHeight)
+    () => compute(960) // placeholder, immediately overridden by useLayoutEffect
   );
 
+  // Measure synchronously before first paint to avoid a stretched-text flash
+  useLayoutEffect(() => {
+    const w = containerRef.current?.clientWidth ?? 0;
+    if (w > 0) setViewBoxWidth(compute(w));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chartHeight]);
+
+  // Keep in sync on resize
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const update = (w: number) => {
-      if (w > 0) setViewBoxWidth(Math.round(w * VIEWBOX_HEIGHT / chartHeight));
-    };
-    const ro = new ResizeObserver((entries) => update(entries[0].contentRect.width));
+    const ro = new ResizeObserver((entries) => {
+      const w = entries[0].contentRect.width;
+      if (w > 0) setViewBoxWidth(compute(w));
+    });
     ro.observe(el);
-    update(el.clientWidth);
     return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chartHeight]);
 
   return { containerRef, viewBoxWidth };

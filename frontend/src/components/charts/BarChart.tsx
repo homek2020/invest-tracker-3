@@ -49,21 +49,22 @@ function TooltipBox({
   );
 }
 
+const AXIS_FONT_PX = 11;
+
 export function BarChart({
   points,
   color,
   formatter,
   getBarColor,
-  axisFontSize = 5.2,
   chartHeight = CHART_HEIGHT_FULL,
 }: {
   points: LineChartPoint[];
   color: string;
   formatter: (v: number) => string;
   getBarColor?: (value: number | null) => string;
-  axisFontSize?: number;
   chartHeight?: number;
 }) {
+  const axisFontSize = AXIS_FONT_PX * VIEWBOX_HEIGHT / chartHeight;
   const { containerRef, viewBoxWidth } = useChartViewBox(chartHeight);
   const viewBoxHeight = VIEWBOX_HEIGHT;
   const [hover, setHover] = useState<TooltipData | null>(null);

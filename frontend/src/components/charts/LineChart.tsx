@@ -96,21 +96,24 @@ function buildSegments(positions: { x: number; y: number | null }[]) {
   return segments;
 }
 
+// Target axis label size in CSS pixels — constant regardless of chart height.
+const AXIS_FONT_PX = 11;
+
 export function LineChart({
   points,
   color,
   formatter,
   chartHeight = CHART_HEIGHT_FULL,
-  axisFontSize = 5.2,
   series,
 }: {
   points: LineChartPoint[];
   color: string;
   formatter: (v: number) => string;
   chartHeight?: number;
-  axisFontSize?: number;
   series?: LineChartSeries[];
 }) {
+  // Convert CSS target to viewBox units so text stays the same visual size on any chart height.
+  const axisFontSize = AXIS_FONT_PX * VIEWBOX_HEIGHT / chartHeight;
   const { containerRef, viewBoxWidth } = useChartViewBox(chartHeight);
   const viewBoxHeight = VIEWBOX_HEIGHT;
 
