@@ -151,6 +151,10 @@ export function Login({ onLogin, onForgotPassword }: LoginProps) {
           <Typography variant="body2" color="text.secondary">
             Если вы ещё не зарегистрированы, обратитесь к администратору. Для успешного входа email должен быть в базе, а пароль — корректным.
           </Typography>
+
+          <Typography variant="caption" color="text.disabled" sx={{ textAlign: 'center' }}>
+            v{__APP_VERSION__} · {__APP_COMMIT__} · {__APP_BUILD_DATE__}
+          </Typography>
         </Stack>
       </Paper>
     </Box>

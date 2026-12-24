@@ -14,7 +14,9 @@ RUN cd frontend && npm ci
 COPY backend backend
 COPY frontend frontend
 
-# Build frontend and backend
+# Build frontend and backend (GIT_SHA is shown on the login screen; pass via --build-arg)
+ARG GIT_SHA=
+ENV GIT_SHA=$GIT_SHA
 RUN cd frontend && npm run build
 RUN cd backend && npm run build
 
